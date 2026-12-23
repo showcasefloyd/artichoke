@@ -274,7 +274,7 @@ class ComicDB_Issue extends ComicDB_Object {
 
 		// mandatory fields
 		$data['series'] = $this->seriesId();
-		$data['number'] = "'" . $this->number() . "'";
+		$data['number'] = ComicDB_DB::quote($this->number());
 
 		// optional fields
 		$sort = $this->sort();
@@ -284,7 +284,7 @@ class ComicDB_Issue extends ComicDB_Object {
 
 		$printRun = $this->printRun();
 		if ($printRun) {
-			$data['printrun'] = "'$printRun'";
+			$data['printrun'] = ComicDB_DB::quote($printRun);
 		}
 
 		$quantity = $this->quantity();
@@ -295,17 +295,17 @@ class ComicDB_Issue extends ComicDB_Object {
 		$coverDate = $this->coverDate();
 		if ($coverDate) {
 			$coverDate = date("Ymd", $coverDate);
-			$data['cover_date'] = "'$coverDate'";
+			$data['cover_date'] = ComicDB_DB::quote($coverDate);
 		}
 
 		$location = $this->location();
 		if ($location) {
-			$data['location'] = "'$location'";
+			$data['location'] = ComicDB_DB::quote($location);
 		}
 
 		$type = $this->type();
 		if ($type) {
-			$data['type'] = "'$type'";
+			$data['type'] = ComicDB_DB::quote($type);
 		}
 
 		$status = $this->status();
@@ -315,7 +315,7 @@ class ComicDB_Issue extends ComicDB_Object {
 
 		$condition = $this->condition();
 		if ($condition) {
-			$data['bkcondition'] = "'$condition'";
+			$data['bkcondition'] = ComicDB_DB::quote($condition);
 		}
 
 		$coverPrice = $this->coverPrice();
@@ -331,7 +331,7 @@ class ComicDB_Issue extends ComicDB_Object {
 		$purchaseDate = $this->purchaseDate();
 		$purchaseDate = date("Ymd", $purchaseDate);
 		if ($purchaseDate) {
-			$data['purchase_date'] = "'$purchaseDate'";
+			$data['purchase_date'] = ComicDB_DB::quote($purchaseDate);
 		}
 
 		$guideValue = $this->guideValue();
@@ -341,7 +341,7 @@ class ComicDB_Issue extends ComicDB_Object {
 
 		$guide = $this->guide();
 		if ($guide) {
-			$data['guide'] = "'$guide'";
+			$data['guide'] = ComicDB_DB::quote($guide);
 		}
 
 		$issueValue = $this->issueValue();
@@ -351,12 +351,12 @@ class ComicDB_Issue extends ComicDB_Object {
 
 		$comments = $this->comments();
 		if ($comments) {
-			$data['comments'] = "'$comments'";
+			$data['comments'] = ComicDB_DB::quote($comments);
 		}
 
 		$storyTitle = $this->storyTitle();
 		if ($storyTitle && $this->hasStoryTitleColumn()) {
-			$data['story_title'] = "'$storyTitle'";
+			$data['story_title'] = ComicDB_DB::quote($storyTitle);
 		}
 
 		// build query
@@ -403,8 +403,8 @@ class ComicDB_Issue extends ComicDB_Object {
 		}
 
 		$number = $this->number();
-		if ($number) {
-			$data['number'] = "'$number'";
+		if (isset($number) && $number !== '') {
+			$data['number'] = ComicDB_DB::quote($number);
 		} else {
 			$data['number'] = "NULL";
 		}
@@ -418,7 +418,7 @@ class ComicDB_Issue extends ComicDB_Object {
 
 		$printRun = $this->printRun();
 		if ($printRun) {
-			$data['printrun'] = "'$printRun'";
+			$data['printrun'] = ComicDB_DB::quote($printRun);
 		} else {
 			$data['printrun'] = "NULL";
 		}
@@ -433,21 +433,21 @@ class ComicDB_Issue extends ComicDB_Object {
 		$coverDate = $this->coverDate();
 		if ($coverDate) {
 			$coverDate = date("Ymd", $coverDate);
-			$data['cover_date'] = "'$coverDate'";
+			$data['cover_date'] = ComicDB_DB::quote($coverDate);
 		} else {
 			$data['cover_date'] = "NULL";
 		}
 
 		$location = $this->location();
 		if ($location) {
-			$data['location'] = "'$location'";
+			$data['location'] = ComicDB_DB::quote($location);
 		} else {
 			$data['location'] = "NULL";
 		}
 
 		$type = $this->type();
 		if ($type) {
-			$data['type'] = "'$type'";
+			$data['type'] = ComicDB_DB::quote($type);
 		} else {
 			$data['type'] = "NULL";
 		}
@@ -461,7 +461,7 @@ class ComicDB_Issue extends ComicDB_Object {
 
 		$condition = $this->condition();
 		if ($condition) {
-			$data['bkcondition'] = "'$condition'";
+			$data['bkcondition'] = ComicDB_DB::quote($condition);
 		} else {
 			$data['bkcondition'] = "NULL";
 		}
@@ -483,7 +483,7 @@ class ComicDB_Issue extends ComicDB_Object {
 		$purchaseDate = $this->purchaseDate();
 		if ($purchaseDate) {
 			$purchaseDate = date("Ymd", $purchaseDate);
-			$data['purchase_date'] = "'$purchaseDate'";
+			$data['purchase_date'] = ComicDB_DB::quote($purchaseDate);
 		} else {
 			$data['purchase_date'] = "NULL";
 		}
@@ -497,7 +497,7 @@ class ComicDB_Issue extends ComicDB_Object {
 
 		$guide = $this->guide();
 		if ($guide) {
-			$data['guide'] = "'$guide'";
+			$data['guide'] = ComicDB_DB::quote($guide);
 		} else {
 			$data['guide'] = "NULL";
 		}
@@ -511,7 +511,7 @@ class ComicDB_Issue extends ComicDB_Object {
 
 		$comments = $this->comments();
 		if ($comments) {
-			$data['comments'] = "'$comments'";
+			$data['comments'] = ComicDB_DB::quote($comments);
 		} else {
 			$data['comments'] = "NULL";
 		}
@@ -519,7 +519,7 @@ class ComicDB_Issue extends ComicDB_Object {
 		$storyTitle = $this->storyTitle();
 		if ($this->hasStoryTitleColumn()) {
 			if ($storyTitle) {
-				$data['story_title'] = "'$storyTitle'";
+				$data['story_title'] = ComicDB_DB::quote($storyTitle);
 			} else {
 				$data['story_title'] = "NULL";
 			}

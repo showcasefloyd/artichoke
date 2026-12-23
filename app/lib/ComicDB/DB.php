@@ -33,4 +33,9 @@ class ComicDB_DB {
       }
       return $GLOBALS["ComicDB_db"];
    }
+
+   // Quotes text for use in a query, so apostrophes are safe
+   public static function quote($value) {
+      return "'" . self::db()->real_escape_string((string) $value) . "'";
+   }
 }

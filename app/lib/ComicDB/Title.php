@@ -56,7 +56,7 @@ class ComicDB_Title extends ComicDB_Object
     {
         $name  = $this->name();
         $query = "INSERT INTO titles\n"
-            . "     VALUES (NULL, '$name')";
+            . "     VALUES (NULL, " . ComicDB_DB::quote($name) . ")";
 
         $db = ComicDB_DB::db();
         if (! $db->query($query)) {
@@ -84,7 +84,7 @@ class ComicDB_Title extends ComicDB_Object
         $id    = $this->id();
         $name  = $this->name();
         $query = "UPDATE titles\n"
-            . "   SET name='$name'\n"
+            . "   SET name=" . ComicDB_DB::quote($name) . "\n"
             . " WHERE id=$id";
 
         $db = ComicDB_DB::db();

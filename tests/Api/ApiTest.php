@@ -418,4 +418,39 @@ class ApiTest extends ComicDBTestCase
 
         $this->assertSame(['1A', '2A', '3', '4', '5', '14', '18'], $numbers);
     }
+
+    // ------------------------------------------------------------------ Quotes and zero
+
+    public function testApostrophesAreSavedEverywhere(): void
+    {
+        $text   = "It's a \"cat's\" \\ life";
+        $title  = json_decode(createTitle($text), true);
+        updateTitle($title['id'], "$text 2");
+        $series = json_decode(createSeries(json_encode(['titleId' => $title['id'], 'name' => $text, 'publisher' => 'Pub', 'comments' => $text])), true);
+        updateSeries($series['id'], json_encode(['name' => "$text 2", 'comments' => $text]));
+
+        $fields = ['number' => "1's", 'printRun' => $text, 'location' => $text, 'type' => $text, 'condition' => $text, 'guide' => $text, 'comments' => $text, 'storyTitle' => $text];
+        $issue  = json_decode(createIssue(json_encode(['seriesId' => $series['id']] + $fields)), true);
+        $this->assertRowHolds($text, $issue['id']);
+        updateIssue($issue['id'], json_encode($fields));
+        $this->assertRowHolds($text, $issue['id']);
+
+        $saved = $this->pdo()->query('SELECT s.name, s.comments, t.name AS title FROM series s JOIN titles t ON t.id = s.title')->fetch(\PDO::FETCH_ASSOC);
+        $this->assertSame(['name' => "$text 2", 'comments' => $text, 'title' => "$text 2"], $saved);
+    }
+
+    private function assertRowHolds(string $text, int $id): void
+    {
+        $row = $this->pdo()->query("SELECT number, printrun, location, type, bkcondition, guide, comments, story_title FROM issues WHERE id = $id")->fetch(\PDO::FETCH_NUM);
+        $this->assertSame(["1's", ...array_fill(0, 7, $text)], $row);
+    }
+
+    public function testIssueZeroCanBeEdited(): void
+    {
+        $title  = json_decode(createTitle('Zero'), true);
+        $series = json_decode(createSeries(json_encode(['titleId' => $title['id'], 'name' => 'Zero', 'publisher' => 'Pub'])), true);
+        $issue  = json_decode(createIssue(json_encode(['seriesId' => $series['id'], 'number' => '0'])), true);
+        updateIssue($issue['id'], json_encode(['comments' => 'First']));
+        $this->assertSame('0', $this->pdo()->query('SELECT number FROM issues')->fetchColumn());
+    }
 }

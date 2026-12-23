@@ -277,7 +277,7 @@ class ComicDB_Series extends ComicDB_Object
 
         // mandatory fields
         $data['title'] = $this->titleId();
-        $data['name']  = "'" . $this->name() . "'";
+        $data['name']  = ComicDB_DB::quote($this->name());
         $publisherName = $db->real_escape_string($this->publisher() ?? '');
         $pubResult     = $db->query("SELECT id FROM publisher WHERE name = '$publisherName' LIMIT 1");
         if ($pubResult && $pubRow = $pubResult->fetch_assoc()) {
@@ -330,7 +330,7 @@ class ComicDB_Series extends ComicDB_Object
 
         $comments = $this->comments();
         if ($comments) {
-            $data['comments'] = "'$comments'";
+            $data['comments'] = ComicDB_DB::quote($comments);
         }
 
         // build query
@@ -376,7 +376,7 @@ class ComicDB_Series extends ComicDB_Object
 
         $name = $this->name();
         if ($name) {
-            $data['name'] = "'$name'";
+            $data['name'] = ComicDB_DB::quote($name);
         }
 
         $publisher = $this->publisher();
@@ -448,7 +448,7 @@ class ComicDB_Series extends ComicDB_Object
 
         $comments = $this->comments();
         if ($comments) {
-            $data['comments'] = "'$comments'";
+            $data['comments'] = ComicDB_DB::quote($comments);
         } else {
             $data['comments'] = "NULL";
         }
