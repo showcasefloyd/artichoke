@@ -70,6 +70,7 @@ export interface IssueListItem {
 
 export interface IssueDetail {
     number: string;
+    variant?: string;
     storytitle: string;
     printrun: string;
     coverdate: string;

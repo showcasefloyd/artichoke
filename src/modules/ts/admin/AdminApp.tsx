@@ -7,6 +7,7 @@ import IssueEditor from './IssueEditor';
 import IssueCreator from './IssueCreator';
 import PublisherEditor from './PublisherEditor';
 import PublisherCreator from './PublisherCreator';
+import ClzImport from './ClzImport';
 import { Publisher } from '../app/App';
 
 export interface Title {
@@ -34,7 +35,7 @@ export type AdminView =
     | { mode: 'editIssue'; issueId: number }
     | { mode: 'newIssue'; seriesId: number; initialNumber?: string; initialSort?: string };
 
-type AdminTab = 'publishers' | 'titles' | 'series' | 'issues';
+type AdminTab = 'publishers' | 'titles' | 'series' | 'issues' | 'import';
 
 interface SeriesItem {
     id: number;
@@ -243,6 +244,7 @@ const AdminApp: React.FC = () => {
                             <button type="button" className={`btn btn-sm ${activeTab === 'titles' ? 'btn-primary' : 'btn-outline-primary'}`} onClick={() => switchTab('titles')}>Titles</button>
                             <button type="button" className={`btn btn-sm ${activeTab === 'series' ? 'btn-primary' : 'btn-outline-primary'}`} onClick={() => switchTab('series')}>Series</button>
                             <button type="button" className={`btn btn-sm ${activeTab === 'issues' ? 'btn-primary' : 'btn-outline-primary'}`} onClick={() => switchTab('issues')}>Issues</button>
+                            <button type="button" className={`btn btn-sm ${activeTab === 'import' ? 'btn-primary' : 'btn-outline-primary'}`} onClick={() => switchTab('import')}>Import</button>
                         </div>
 
                         {activeTab === 'publishers' && (
@@ -413,7 +415,8 @@ const AdminApp: React.FC = () => {
 
                 <div className="col-9">
                     {error && <div className="alert alert-warning">{error}</div>}
-                    {view.mode === 'idle' && <p className="text-muted">Choose an admin tab and load an item to edit.</p>}
+                    {activeTab === 'import' && <ClzImport onImported={refreshAllEntityLists} />}
+                    {activeTab !== 'import' && view.mode === 'idle' && <p className="text-muted">Choose an admin tab and load an item to edit.</p>}
                     {view.mode === 'editPublisher' && (
                         <PublisherEditor
                             publisherId={view.publisherId}

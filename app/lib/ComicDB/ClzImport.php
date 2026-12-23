@@ -117,6 +117,7 @@ class ComicDB_ClzImport
         }
 
         $data = ['comics' => [], 'series' => [], 'skipped' => [], 'copies' => 0];
+        $rows = [];
         $line = 1;
         while (($cells = fgetcsv($file, null, ',', '"', '')) !== false) {
             $line++;
@@ -132,9 +133,21 @@ class ComicDB_ClzImport
                 $data['skipped'][] = ['row' => $line, 'reason' => 'No series'];
                 continue;
             }
-            $this->addRow($data, $row);
+            $rows[] = $row;
         }
         fclose($file);
+
+        // A few comics have no CLZ ids. Put them in the series of the same name when there is one.
+        $seriesIds = [];
+        foreach ($rows as $row) {
+            if ((int) $row['Core SeriesID']) {
+                $seriesIds[$row['Series']] ??= $row['Core SeriesID'];
+            }
+        }
+        foreach ($rows as $row) {
+            $row['Core SeriesID'] = (int) $row['Core SeriesID'] ?: ($seriesIds[$row['Series']] ?? 0);
+            $this->addRow($data, $row);
+        }
 
         if (! $data['comics']) {
             throw new RuntimeException('There are no comics in this file.');

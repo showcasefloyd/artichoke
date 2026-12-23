@@ -1,7 +1,10 @@
 var express = require('express'),
    bodyParser = require('body-parser'),
    app = express(),
-   execPhp = require('exec-php');
+   execPhp = require('exec-php'),
+   fs = require('fs'),
+   os = require('os'),
+   path = require('path');
 
 // Tell Express to use this module -- This is middleware
 app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }));
@@ -38,6 +41,30 @@ function callPhp(res, methodName, args) {
       }));
    });
 }
+
+// The export is too big for a PHP argument, so it goes through a temporary file
+function callClzImport(req, res, methodName, args) {
+   if (!req.body || typeof req.body.csv !== 'string' || req.body.csv === '') {
+      return res.status(400).json({ error: 'No file was sent.' });
+   }
+   var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clz-'));
+   var file = path.join(dir, 'export.csv');
+   fs.writeFileSync(file, req.body.csv);
+   res.on('close', function () {
+      fs.rmSync(dir, { recursive: true, force: true });
+   });
+   callPhp(res, methodName, [file].concat(args));
+}
+
+app.post('/import/clz/preview', function (req, res) {
+   console.log('PREVIEW CLZ IMPORT');
+   callClzImport(req, res, 'previewclzimport', []);
+});
+
+app.post('/import/clz', function (req, res) {
+   console.log('CLZ IMPORT');
+   callClzImport(req, res, 'applyclzimport', [req.body && req.body.allowLargeRemoval === true ? '1' : '0']);
+});
 
 app.get('/', function (req, res) {
    res.sendFile(__dirname + "/index.html");

@@ -188,6 +188,15 @@ class ClzImportTest extends ComicDBTestCase
         $this->assertSame(2, $this->import($rows)['counts']['unchanged']);
     }
 
+    public function testComicWithoutIdsJoinsTheSeriesOfTheSameName(): void
+    {
+        $noId = $this->comic(['comicId' => '0', 'seriesId' => '0', 'issue' => '401F']);
+        $this->import([$noId, $this->comic()]);
+
+        $this->assertCount(1, $this->rows('SELECT * FROM series'));
+        $this->assertCount(2, $this->rows('SELECT * FROM issues'));
+    }
+
     public function testImportingTheSameFileAgainChangesNothing(): void
     {
         $rows = [$this->comic(['date' => '1954', 'variant' => 'Foil']), $this->comic(['issue' => '', 'comicId' => '101', 'box' => ''])];
