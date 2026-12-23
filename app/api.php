@@ -773,6 +773,32 @@ function grabSeriesGrid($id)
     return json_encode(buildSeriesGridPayload($id));
 }
 
+function parseSeriesSlotFromSortValue($value)
+{
+    if (! isset($value)) {
+        return null;
+    }
+    $normalized = trim((string) $value);
+    if ($normalized === '' || ! preg_match('/^-?\d+$/', $normalized)) {
+        return null;
+    }
+    $slot = (int) $normalized;
+    return $slot > 0 ? $slot : null;
+}
+
+function parseSeriesSlotFromIssueNumber($value)
+{
+    if (! isset($value)) {
+        return null;
+    }
+    $normalized = trim((string) $value);
+    if ($normalized === '' || ! preg_match('/^-?\d+$/', $normalized)) {
+        return null;
+    }
+    $slot = (int) $normalized;
+    return $slot > 0 ? $slot : null;
+}
+
 function grabSeriesMissing($id)
 {
     $seriesId = (int) $id;

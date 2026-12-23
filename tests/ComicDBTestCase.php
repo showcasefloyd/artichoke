@@ -11,6 +11,25 @@ use PHPUnit\Framework\TestCase;
  */
 abstract class ComicDBTestCase extends TestCase
 {
+    /** Publishers the tests refer to. A series can only be saved with a publisher that exists. */
+    private const PUBLISHERS = [
+        'API Pub',
+        'Del Pub',
+        'Flag Pub',
+        'Grid Pub',
+        'Iss Pub',
+        'Issue Pub',
+        'Opt Pub',
+        'Pub',
+        'Restorer Publishing',
+        'Some Publisher',
+        'Sort Pub',
+        'Story Pub',
+        'Test Publisher',
+        'Total Pub',
+        'Upd Pub',
+    ];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -29,6 +48,11 @@ abstract class ComicDBTestCase extends TestCase
             $pdo->exec("TRUNCATE TABLE `$table`");
         }
         $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
+
+        $insert = $pdo->prepare("INSERT IGNORE INTO publisher (name) VALUES (?)");
+        foreach (self::PUBLISHERS as $name) {
+            $insert->execute([$name]);
+        }
     }
 
     /** Returns a PDO connected to the test database. */
