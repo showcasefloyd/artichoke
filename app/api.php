@@ -7,6 +7,31 @@ include_once "ComicDB/Issue.php";
 include_once "ComicDB/Publisher.php";
 include_once "ComicDB/Publishers.php";
 include_once "ComicDB/SeriesTypes.php";
+include_once "ComicDB/ClzImport.php";
+
+// Check a CLZ export without saving anything
+function previewClzImport($path)
+{
+    return runClzImport(fn($import) => $import->preview($path));
+}
+
+// Import a CLZ export. $allowLargeRemoval is '1' once the user has confirmed it.
+function applyClzImport($path, $allowLargeRemoval)
+{
+    return runClzImport(fn($import) => $import->apply($path, $allowLargeRemoval === '1'));
+}
+
+function runClzImport($action)
+{
+    $db = ComicDB_DB::db();
+    try {
+        ensureSeriesTotalSchema($db);
+        ComicDB_ClzImport::ensureSchema($db);
+        return json_encode($action(new ComicDB_ClzImport($db)));
+    } catch (Throwable $e) {
+        return json_encode(['error' => $e->getMessage()]);
+    }
+}
 
 // Grab all Titles (used by GET /list)
 function grabList()
@@ -878,6 +903,10 @@ function grabIssue($id)
     $issue      = new ComicDB_Issue($id);
     $issue->restore();
 
+    ComicDB_ClzImport::ensureSchema(ComicDB_DB::db());
+    $clz = ComicDB_DB::db()->query('SELECT variant, cover_date_text FROM issues WHERE id = ' . (int) $id)->fetch_assoc();
+
+    $issueArray['variant']         = htmlspecialchars($clz['variant'] ?? '');
     $issueArray['number']          = htmlspecialchars($issue->number() ?? '');
     $issueArray['printrun']        = htmlspecialchars($issue->printRun() ?? '');
     $issueArray['quantity']        = $issue->quantity();
@@ -907,7 +936,8 @@ function grabIssue($id)
     $purchasedate               = $issue->purchasedate();
     $issueArray['purchasedate'] = $purchasedate !== null ? date("M d, Y", (int) $purchasedate) : '';
     $coverdate                  = $issue->coverdate();
-    $issueArray['coverdate']    = $coverdate !== null ? date("M Y", (int) $coverdate) : '';
+    // CLZ's own wording is exact, and also covers years on their own and dates before 1970
+    $issueArray['coverdate']    = $clz['cover_date_text'] ?? ($coverdate !== null ? date("M Y", (int) $coverdate) : '');
 
     return json_encode($issueArray);
 }
