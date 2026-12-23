@@ -21,6 +21,8 @@ npm run stack:up
 - App: `http://localhost:8093`
 - Adminer: `http://localhost:8100` (user/pass/db: `comicdb`)
 
+The stack starts again by itself after a reboot or a crash. After `npm run stack:down` it stays off until you start it.
+
 ### Stop
 
 ```bash
