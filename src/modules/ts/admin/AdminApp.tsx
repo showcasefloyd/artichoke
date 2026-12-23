@@ -239,7 +239,7 @@ const AdminApp: React.FC = () => {
             <div className="row">
                 <div className="col-3" id="left-menu">
                     <div id="admin-titles-list">
-                        <div className="mb-3 btn-group w-100" role="group" aria-label="Admin sections">
+                        <div className="mb-3 d-flex flex-wrap gap-1" role="group" aria-label="Admin sections">
                             <button type="button" className={`btn btn-sm ${activeTab === 'publishers' ? 'btn-primary' : 'btn-outline-primary'}`} onClick={() => switchTab('publishers')}>Publishers</button>
                             <button type="button" className={`btn btn-sm ${activeTab === 'titles' ? 'btn-primary' : 'btn-outline-primary'}`} onClick={() => switchTab('titles')}>Titles</button>
                             <button type="button" className={`btn btn-sm ${activeTab === 'series' ? 'btn-primary' : 'btn-outline-primary'}`} onClick={() => switchTab('series')}>Series</button>
