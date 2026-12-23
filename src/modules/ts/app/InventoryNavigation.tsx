@@ -31,6 +31,12 @@ function formatSeriesProgress(book: SeriesListItem): string {
     return ` — ${owned}/${total} (${completion}% complete, ${missing} missing)`;
 }
 
+// CLZ already writes some issues with both numbers, like 42/457
+function formatIssue(issue: IssueListItem): string {
+    const showLegacy = issue.legacyNumber && !issue.number.includes('/');
+    return `#${issue.number}${showLegacy ? ` (legacy #${issue.legacyNumber})` : ''}`;
+}
+
 const InventoryNavigation: React.FC<InventoryNavigationProps> = ({
     publishers,
     series,
@@ -105,7 +111,7 @@ const InventoryNavigation: React.FC<InventoryNavigationProps> = ({
                                 className={`inventory-item-btn${selectedIssueId === issue.id ? ' active' : ''}`}
                                 onClick={() => onIssueClick(issue.id)}
                             >
-                                #{issue.number}
+                                {formatIssue(issue)}
                             </button>
                         </li>
                     ))}

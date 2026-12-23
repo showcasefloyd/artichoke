@@ -62,6 +62,7 @@ export interface SeriesListItem {
 export interface IssueListItem {
     id: number;
     number: string;
+    legacyNumber?: number | null;
     seriesId: number;
     seriesName: string;
     titleId: number;
@@ -70,6 +71,7 @@ export interface IssueListItem {
 
 export interface IssueDetail {
     number: string;
+    legacynumber?: number | null;
     variant?: string;
     storytitle: string;
     printrun: string;

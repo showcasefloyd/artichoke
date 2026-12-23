@@ -72,4 +72,29 @@ describe('InventoryNavigation', () => {
         expect(onSeriesClick).toHaveBeenCalledWith(10);
         expect(onIssueClick).toHaveBeenCalledWith(1000);
     });
+
+    it('shows legacy numbers, but not twice when CLZ already gives both', () => {
+        const issue = { seriesId: 10, seriesName: 'Robo Cat', titleId: 1, titleName: 'Robo Cat' };
+        render(
+            <InventoryNavigation
+                publishers={[]}
+                series={[]}
+                issues={[
+                    { ...issue, id: 1, number: '10', legacyNumber: 425 },
+                    { ...issue, id: 2, number: '42/457A', legacyNumber: 457 },
+                    { ...issue, id: 3, number: '1', legacyNumber: null },
+                ]}
+                selectedPublisherId={null}
+                selectedSeriesId={null}
+                selectedIssueId={null}
+                loadingPublishers={false}
+                loadingSeries={false}
+                loadingIssues={false}
+                onPublisherClick={jest.fn()}
+                onSeriesClick={jest.fn()}
+                onIssueClick={jest.fn()}
+            />
+        );
+        expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['#10 (legacy #425)', '#42/457A', '#1']);
+    });
 });

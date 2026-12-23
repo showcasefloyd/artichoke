@@ -8,6 +8,7 @@ include_once "ComicDB/Publisher.php";
 include_once "ComicDB/Publishers.php";
 include_once "ComicDB/SeriesTypes.php";
 include_once "ComicDB/ClzImport.php";
+include_once "ComicDB/Legacy.php";
 
 // Check a CLZ export without saving anything
 function previewClzImport($path)
@@ -31,6 +32,35 @@ function runClzImport($action)
     } catch (Throwable $e) {
         return json_encode(['error' => $e->getMessage()]);
     }
+}
+
+// Series that may need a legacy starting number
+function grabLegacySeries()
+{
+    $db = ComicDB_DB::db();
+    ComicDB_Legacy::ensureSchema($db);
+    return json_encode(['series' => ComicDB_Legacy::series($db)]);
+}
+
+// {"start": 416} sets the legacy number of #1, {"start": null} means it has none, {"clear": true} forgets it
+function updateLegacySeries($id, $dataJson)
+{
+    $db   = ComicDB_DB::db();
+    $id   = (int) $id;
+    $data = json_decode($dataJson, true) ?: [];
+    ComicDB_Legacy::ensureSchema($db);
+    try {
+        if (! empty($data['clear'])) {
+            ComicDB_Legacy::clear($db, $id);
+        } elseif (array_key_exists('start', $data)) {
+            ComicDB_Legacy::save($db, $id, $data['start']);
+        } else {
+            throw new InvalidArgumentException('Nothing to save.');
+        }
+    } catch (InvalidArgumentException $e) {
+        return json_encode(['error' => $e->getMessage()]);
+    }
+    return json_encode(['saved' => true, 'id' => $id]);
 }
 
 // Grab all Titles (used by GET /list)
@@ -445,6 +475,7 @@ function grabIssuesList($dataJson)
     if ($seriesId > 0) {
         $whereClauses[] = "i.series = $seriesId";
     }
+    ComicDB_Legacy::ensureSchema($db);
 
     $where = '';
     if (count($whereClauses) > 0) {
@@ -458,9 +489,11 @@ function grabIssuesList($dataJson)
              i.series AS series_id,
              s.name AS series_name,
              s.title AS title_id,
-             t.name AS title_name
+             t.name AS title_name,
+             l.legacy_start
         FROM issues i
    LEFT JOIN series s ON s.id = i.series
+   LEFT JOIN legacy_numbering l ON l.series_id = i.series
    LEFT JOIN titles t ON t.id = s.title
        $where
     ORDER BY t.name ASC,
@@ -481,6 +514,7 @@ function grabIssuesList($dataJson)
         $list[] = [
             'id'         => (int) $row['id'],
             'number'     => $row['number'],
+            'legacyNumber' => ComicDB_Legacy::number($row['number'], $row['sort'], $row['legacy_start']),
             'seriesId'   => (int) $row['series_id'],
             'seriesName' => $row['series_name'] ?? '',
             'titleId'    => (int) $row['title_id'],
@@ -904,8 +938,10 @@ function grabIssue($id)
     $issue->restore();
 
     ComicDB_ClzImport::ensureSchema(ComicDB_DB::db());
-    $clz = ComicDB_DB::db()->query('SELECT variant, cover_date_text FROM issues WHERE id = ' . (int) $id)->fetch_assoc();
+    ComicDB_Legacy::ensureSchema(ComicDB_DB::db());
+    $clz = ComicDB_DB::db()->query('SELECT i.variant, i.cover_date_text, l.legacy_start FROM issues i LEFT JOIN legacy_numbering l ON l.series_id = i.series WHERE i.id = ' . (int) $id)->fetch_assoc();
 
+    $issueArray['legacynumber']    = ComicDB_Legacy::number($issue->number(), $issue->sort(), $clz['legacy_start'] ?? null);
     $issueArray['variant']         = htmlspecialchars($clz['variant'] ?? '');
     $issueArray['number']          = htmlspecialchars($issue->number() ?? '');
     $issueArray['printrun']        = htmlspecialchars($issue->printRun() ?? '');

@@ -183,6 +183,17 @@ app.delete('/issue/:id', function (req, res) {
    callPhp(res, 'deleteissue', [req.params.id]);
 });
 
+// Legacy numbering
+app.get('/legacy', function (req, res) {
+   console.log('GET LEGACY SERIES');
+   callPhp(res, 'grablegacyseries', []);
+});
+
+app.put('/legacy/:id', function (req, res) {
+   console.log('UPDATE LEGACY SERIES', req.params.id, req.body);
+   callPhp(res, 'updatelegacyseries', [req.params.id, JSON.stringify(req.body)]);
+});
+
 // Publisher
 app.get('/publishers', function (req, res) {
    console.log('GET PUBLISHERS');
